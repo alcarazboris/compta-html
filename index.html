@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ma comptabilité</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f4f6fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #eef2ff 0, #f4f6fb 320px);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #4f46e5;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.05;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 1.15rem;
+    }
+
+    .subtitle,
+    footer {
+      color: #667085;
+    }
+
+    .subtitle {
+      margin-bottom: 0;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card,
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e4e7ec;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(16, 24, 40, 0.06);
+    }
+
+    .card {
+      display: grid;
+      gap: 8px;
+      padding: 20px;
+    }
+
+    .card span {
+      color: #667085;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .card strong {
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
+    }
+
+    .negative,
+    .amount.expense {
+      color: #b42318;
+    }
+
+    .positive,
+    .amount.income {
+      color: #027a48;
+    }
+
+    .panel {
+      margin-bottom: 20px;
+      padding: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: #344054;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      color: #172033;
+      background: #ffffff;
+      border: 1px solid #d0d5dd;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .button,
+    .icon-button {
+      min-height: 42px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .button.primary {
+      color: #ffffff;
+      background: #4f46e5;
+    }
+
+    .button.primary:hover {
+      background: #4338ca;
+    }
+
+    .button.secondary {
+      color: #3538cd;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      white-space: nowrap;
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .error {
+      min-height: 1.2em;
+      margin: 12px 0 0;
+      color: #b42318;
+      font-size: 0.9rem;
+    }
+
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .list-header h2 {
+      margin-bottom: 0;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+    }
+
+    .filters input {
+      width: 220px;
+    }
+
+    .filters select {
+      width: auto;
+    }
+
+    .transaction-list {
+      display: grid;
+    }
+
+    .transaction {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 0;
+      border-top: 1px solid #eaecf0;
+    }
+
+    .transaction-main {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .transaction-main strong {
+      overflow-wrap: anywhere;
+    }
+
+    .meta {
+      color: #667085;
+      font-size: 0.88rem;
+    }
+
+    .amount {
+      white-space: nowrap;
+    }
+
+    .icon-button {
+      min-height: 36px;
+      padding: 8px 12px;
+      color: #b42318;
+      background: #fef3f2;
+    }
+
+    .icon-button:hover {
+      background: #fee4e2;
+    }
+
+    .empty {
+      margin: 24px 0 4px;
+      color: #667085;
+      text-align: center;
+    }
+
+    footer {
+      padding: 4px 0 20px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      .app {
+        padding: 28px 14px;
+      }
+
+      .header,
+      .list-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .summary,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full {
+        grid-column: auto;
+      }
+
+      .filters {
+        flex-direction: column;
+      }
+
+      .filters input,
+      .filters select {
+        width: 100%;
+      }
+
+      .transaction {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .icon-button {
+        grid-column: 1 / -1;
+        justify-self: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Comptabilité personnelle</p>
+        <h1>Ma comptabilité</h1>
+        <p class="subtitle">Recettes, dépenses et solde, directement dans votre navigateur.</p>
+      </div>
+      <button id="exportButton" class="button secondary" type="button">Exporter en CSV</button>
+    </header>
+
+    <section class="summary" aria-label="Résumé">
+      <article class="card">
+        <span>Solde</span>
+        <strong id="balance">0,00 €</strong>
+      </article>
+      <article class="card">
+        <span>Recettes</span>
+        <strong id="income" class="positive">0,00 €</strong>
+      </article>
+      <article class="card">
+        <span>Dépenses</span>
+        <strong id="expenses" class="negative">0,00 €</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Nouvelle opération</h2>
+      <form id="transactionForm">
+        <div class="form-grid">
+          <label>
+            Type
+            <select id="type" name="type">
+              <option value="expense">Dépense</option>
+              <option value="income">Recette</option>
+            </select>
+          </label>
+          <label>
+            Date
+            <input id="date" name="date" type="date" required>
+          </label>
+          <label class="full">
+            Libellé
+            <input id="label" name="label" type="text" maxlength="120" placeholder="Ex. Courses" required>
+          </label>
+          <label>
+            Catégorie
+            <input id="category" name="category" type="text" maxlength="60" placeholder="Ex. Alimentation">
+          </label>
+          <label>
+            Montant (€)
+            <input id="amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required>
+          </label>
+        </div>
+        <button class="button primary" type="submit">Ajouter l’opération</button>
+        <p id="formError" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="list-header">
+        <h2>Opérations</h2>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Rechercher" aria-label="Rechercher une opération">
+          <select id="typeFilter" aria-label="Filtrer par type">
+            <option value="all">Tous</option>
+            <option value="income">Recettes</option>
+            <option value="expense">Dépenses</option>
+          </select>
+        </div>
+      </div>
+      <div id="transactionList" class="transaction-list"></div>
+      <p id="emptyState" class="empty">Aucune opération pour le moment.</p>
+    </section>
+
+    <footer>Données enregistrées uniquement dans ce navigateur.</footer>
+  </main>
+
+  <script>
+    'use strict';
+
+    const storageKey = 'compta-html:transactions:v1';
+    const currencyFormatter = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+    const dateFormatter = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const form = document.getElementById('transactionForm');
+    const typeInput = document.getElementById('type');
+    const dateInput = document.getElementById('date');
+    const labelInput = document.getElementById('label');
+    const categoryInput = document.getElementById('category');
+    const amountInput = document.getElementById('amount');
+    const formError = document.getElementById('formError');
+    const searchInput = document.getElementById('search');
+    const typeFilter = document.getElementById('typeFilter');
+    const transactionList = document.getElementById('transactionList');
+    const emptyState = document.getElementById('emptyState');
+    const exportButton = document.getElementById('exportButton');
+    const balanceElement = document.getElementById('balance');
+    const incomeElement = document.getElementById('income');
+    const expensesElement = document.getElementById('expenses');
+    let transactions = loadTransactions();
+
+    function loadTransactions() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(isValidTransaction).map((transaction) => ({
+          id: String(transaction.id || createId()),
+          date: transaction.date,
+          label: String(transaction.label),
+          category: String(transaction.category || ''),
+          type: transaction.type,
+          amount: Number(transaction.amount),
+          createdAt: Number(transaction.createdAt) || 0
+        }));
+      } catch {
+        return [];
+      }
+    }
+
+    function isValidTransaction(transaction) {
+      return transaction &&
+        typeof transaction === 'object' &&
+        typeof transaction.date === 'string' &&
+        typeof transaction.label === 'string' &&
+        (transaction.type === 'income' || transaction.type === 'expense') &&
+        Number.isFinite(Number(transaction.amount)) &&
+        Number(transaction.amount) > 0;
+    }
+
+    function saveTransactions() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(transactions));
+        return true;
+      } catch {
+        formError.textContent = 'Impossible d’enregistrer les données dans ce navigateur.';
+        return false;
+      }
+    }
+
+    function createId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function today() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${now.getFullYear()}-${month}-${day}`;
+    }
+
+    function formatDate(value) {
+      const parts = value.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return value;
+      const date = new Date(parts[0], parts[1] - 1, parts[2]);
+      return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date);
+    }
+
+    function sortedTransactions() {
+      return [...transactions].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    }
+
+    function render() {
+      const income = transactions
+        .filter((transaction) => transaction.type === 'income')
+        .reduce((total, transaction) => total + transaction.amount, 0);
+      const expenses = transactions
+        .filter((transaction) => transaction.type === 'expense')
+        .reduce((total, transaction) => total + transaction.amount, 0);
+      const balance = income - expenses;
+
+      balanceElement.textContent = currencyFormatter.format(balance);
+      balanceElement.classList.toggle('negative', balance < 0);
+      balanceElement.classList.toggle('positive', balance >= 0);
+      incomeElement.textContent = currencyFormatter.format(income);
+      expensesElement.textContent = currencyFormatter.format(expenses);
+
+      const query = searchInput.value.trim().toLocaleLowerCase('fr');
+      const selectedType = typeFilter.value;
+      const filtered = sortedTransactions().filter((transaction) => {
+        const matchesType = selectedType === 'all' || transaction.type === selectedType;
+        const haystack = `${transaction.label} ${transaction.category}`.toLocaleLowerCase('fr');
+        return matchesType && haystack.includes(query);
+      });
+
+      transactionList.replaceChildren(...filtered.map(createTransactionRow));
+      emptyState.hidden = filtered.length > 0;
+      emptyState.textContent = transactions.length === 0
+        ? 'Aucune opération pour le moment.'
+        : 'Aucune opération ne correspond aux filtres.';
+      exportButton.disabled = transactions.length === 0;
+    }
+
+    function createTransactionRow(transaction) {
+      const article = document.createElement('article');
+      article.className = 'transaction';
+
+      const main = document.createElement('div');
+      main.className = 'transaction-main';
+      const label = document.createElement('strong');
+      label.textContent = transaction.label;
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = `${formatDate(transaction.date)} · ${transaction.category || 'Sans catégorie'}`;
+      main.append(label, meta);
+
+      const amount = document.createElement('strong');
+      amount.className = `amount ${transaction.type}`;
+      amount.textContent = `${transaction.type === 'income' ? '+' : '−'}${currencyFormatter.format(transaction.amount)}`;
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'icon-button';
+      remove.textContent = 'Supprimer';
+      remove.setAttribute('aria-label', `Supprimer ${transaction.label}`);
+      remove.addEventListener('click', () => deleteTransaction(transaction.id));
+
+      article.append(main, amount, remove);
+      return article;
+    }
+
+    function deleteTransaction(id) {
+      const transaction = transactions.find((item) => item.id === id);
+      if (!transaction || !window.confirm(`Supprimer « ${transaction.label} » ?`)) return;
+      const previous = transactions;
+      transactions = transactions.filter((item) => item.id !== id);
+      if (!saveTransactions()) {
+        transactions = previous;
+        return;
+      }
+      render();
+    }
+
+    function csvCell(value) {
+      return `"${String(value).replace(/"/g, '""')}"`;
+    }
+
+    function exportCsv() {
+      if (transactions.length === 0) return;
+      const rows = [
+        ['Date', 'Libellé', 'Catégorie', 'Type', 'Montant'],
+        ...sortedTransactions().map((transaction) => [
+          transaction.date,
+          transaction.label,
+          transaction.category,
+          transaction.type === 'income' ? 'Recette' : 'Dépense',
+          transaction.amount.toFixed(2).replace('.', ',')
+        ])
+      ];
+      const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(';')).join('\r\n')}`;
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'compta.csv';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      formError.textContent = '';
+      const amount = Number(amountInput.value.replace(',', '.'));
+      const label = labelInput.value.trim();
+      const date = dateInput.value;
+
+      if (!date || !label || !Number.isFinite(amount) || amount <= 0) {
+        formError.textContent = 'Renseignez une date, un libellé et un montant supérieur à 0.';
+        return;
+      }
+
+      transactions.push({
+        id: createId(),
+        date,
+        label,
+        category: categoryInput.value.trim(),
+        type: typeInput.value,
+        amount: Math.round(amount * 100) / 100,
+        createdAt: Date.now()
+      });
+
+      if (!saveTransactions()) {
+        transactions.pop();
+        return;
+      }
+
+      form.reset();
+      dateInput.value = today();
+      render();
+      labelInput.focus();
+    });
+
+    searchInput.addEventListener('input', render);
+    typeFilter.addEventListener('change', render);
+    exportButton.addEventListener('click', exportCsv);
+    dateInput.value = today();
+    render();
+  </script>
+</body>
+</html>
